@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TFZ TV - Sport & Cinéma Illimités</title>
+    <meta name="description" content="Le meilleur du sport en direct et du cinéma à la demande. Tout dans un seul abonnement.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Roboto (Netflix-like) & Oswald (Sporty) -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-black': '#141414',
+                        'brand-dark': '#0b0b0b',
+                        'sport-yellow': '#F4FF00', // DAZN-ish yellow
+                        'live-red': '#E50914', // Netflix red
+                        'gray-surface': '#262626',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #141414;
+            color: #ffffff;
+        }
+        
+        /* Hero Gradient similar to Netflix overlay */
+        .hero-overlay {
+            background: linear-gradient(to top, #141414 10%, transparent 50%, rgba(0,0,0,0.7) 100%);
+        }
+
+        /* Hide Scrollbar for horizontal rows but allow scrolling */
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .poster-card {
+            transition: transform 0.3s ease, z-index 0.3s ease;
+        }
+        /* Hover effect only on devices that support hover (desktop) */
+        @media (hover: hover) {
+            .poster-card:hover {
+                transform: scale(1.1);
+                z-index: 20;
+                cursor: pointer;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in-up 0.8s ease-out forwards;
+        }
+
+        /* FAQ Answer Transition */
+        .faq-answer {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-brand-black text-white selection:bg-live-red selection:text-white">
+
+    <!-- Navbar (Transparent to Black on scroll) -->
+    <nav id="navbar" class="fixed w-full z-50 transition-colors duration-300 bg-gradient-to-b from-black/80 to-transparent">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-1 z-50">
+                    <span class="text-3xl font-display font-bold tracking-tighter italic text-white">TFZ <span class="text-sport-yellow">TV</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-sm font-medium hover:text-gray-300 transition-colors">Accueil</a>
+                    <a href="#sport" class="text-sm font-medium hover:text-gray-300 transition-colors">Sport en Direct</a>
+                    <a href="#cinema" class="text-sm font-medium hover:text-gray-300 transition-colors">Cinéma & Séries</a>
+                    <a href="#pricing" class="text-sm font-medium hover:text-gray-300 transition-colors">Abonnements</a>
+                    <a href="#faq" class="text-sm font-medium hover:text-gray-300 transition-colors">FAQ</a>
+                    <a href="https://wa.me/1234567890" class="bg-live-red hover:bg-red-700 text-white px-5 py-2 rounded font-bold text-sm transition-all uppercase tracking-wide">
+                        Provalo Gratis
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden z-50">
+                    <button onclick="toggleMenu()" class="text-white hover:text-sport-yellow p-2 focus:outline-none">
+                        <i id="menu-icon" class="fa-solid fa-bars text-2xl transition-transform duration-300"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Dropdown (Full width/height styling) -->
+        <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-brand-black/95 backdrop-blur-xl z-40 flex flex-col items-center justify-center space-y-8 transition-opacity duration-300">
+            <a href="#home" class="mobile-link text-2xl font-bold hover:text-sport-yellow" onclick="toggleMenu()">Accueil</a>
+            <a href="#sport" class="mobile-link text-2xl font-bold hover:text-sport-yellow" onclick="toggleMenu()">Sport</a>
+            <a href="#cinema" class="mobile-link text-2xl font-bold hover:text-sport-yellow" onclick="toggleMenu()">Cinéma</a>
+            <a href="#pricing" class="mobile-link text-2xl font-bold hover:text-sport-yellow" onclick="toggleMenu()">Prix</a>
+            <a href="#faq" class="mobile-link text-2xl font-bold hover:text-sport-yellow" onclick="toggleMenu()">FAQ</a>
+            <a href="https://wa.me/1234567890" class="mobile-link bg-sport-yellow text-black px-8 py-3 rounded-full font-bold uppercase italic mt-4" onclick="toggleMenu()">
+                Demander un Test
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section (Immersive Background) -->
+    <section id="home" class="relative h-[85vh] w-full overflow-hidden">
+        <!-- Background Image -->
+        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-[10s] hover:scale-105" 
+             style="background-image: url('file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Header%20Yamal/04-Desktop__LRD_and_Tablet_Landscape_%C3%A2___16x9.jpg');">
+        </div>
+        
+        <!-- Gradient Overlay -->
+        <div class="absolute inset-0 hero-overlay"></div>
+
+        <!-- Content -->
+        <div class="absolute inset-0 flex items-center px-4 sm:px-12 lg:px-20 pt-20">
+            <div class="max-w-2xl animate-fade-in w-full">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-black/60 border border-gray-500 px-2 py-1 text-xs font-bold uppercase tracking-widest text-white">4K HDR</span>
+                    <span class="text-live-red font-bold uppercase tracking-widest text-sm flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-live-red animate-pulse"></span> Live Ora
+                    </span>
+                </div>
+                <!-- Responsive Font Size -->
+                <h1 class="text-4xl sm:text-5xl md:text-7xl font-display font-bold italic uppercase leading-none mb-6 text-white drop-shadow-lg">
+                    Tout le Football.<br>
+                    Tout le Cinéma.<br>
+                    <span class="text-sport-yellow">Un Seul Endroit.</span>
+                </h1>
+                <p class="text-base sm:text-lg md:text-xl text-gray-300 mb-8 max-w-lg font-light">
+                    Regardez la Serie A, la Champions League, la Formule 1 et les meilleures séries TV. Sans interruptions, sur tous vos appareils.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#pricing" class="flex items-center justify-center gap-3 bg-white text-black px-8 py-3 rounded hover:bg-gray-200 transition font-bold text-lg w-full sm:w-auto">
+                        <i class="fa-solid fa-play"></i> S'abonner Maintenant
+                    </a>
+                    <a href="#features" class="flex items-center justify-center gap-3 bg-gray-500/40 backdrop-blur-sm text-white px-8 py-3 rounded hover:bg-gray-500/60 transition font-bold text-lg border border-white/20 w-full sm:w-auto">
+                        <i class="fa-solid fa-circle-info"></i> Info
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Horizontal Row: Live Sport (DAZN Style) -->
+    <!-- Adjusted top margin and padding for mobile -->
+    <section id="sport" class="py-8 pl-4 sm:pl-12 lg:pl-20 relative z-10 -mt-10 md:-mt-20">
+        <h3 class="text-lg md:text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <span class="w-1 h-6 bg-sport-yellow block"></span> Sport en Direct
+        </h3>
+        <div class="flex overflow-x-auto gap-4 pb-8 hide-scroll pr-4">
+            <!-- Sport Card 1 -->
+            <div class="poster-card min-w-[260px] md:min-w-[280px] h-[150px] md:h-[160px] bg-gray-800 rounded-md relative overflow-hidden group border border-white/10 shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Can.jpg" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition">
+                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/70 to-transparent p-3">
+                    <p class="text-xs font-bold text-sport-yellow uppercase">Football • Coupe d'Afrique CAN</p>
+                    <p class="text-white font-bold">Coupe d'Afrique CAN</p>
+                </div>
+                <div class="absolute top-2 right-2 bg-live-red text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Live</div>
+            </div>
+
+            <!-- Sport Card 2 -->
+            <div class="poster-card min-w-[260px] md:min-w-[280px] h-[150px] md:h-[160px] bg-gray-800 rounded-md relative overflow-hidden group border border-white/10 shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/fifa-world-cup-2026-illus.jpg" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition">
+                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/70 to-transparent p-3">
+                    <p class="text-xs font-bold text-sport-yellow uppercase">Football • Coupe du Monde 26</p>
+                    <p class="text-white font-bold">Coupe du Monde 26</p>
+                </div>
+            </div>
+
+             <!-- Sport Card 3 -->
+             <div class="poster-card min-w-[260px] md:min-w-[280px] h-[150px] md:h-[160px] bg-gray-800 rounded-md relative overflow-hidden group border border-white/10 shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/logo-formula-1-f1-2018.jpg" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition">
+                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/70 to-transparent p-3">
+                    <p class="text-xs font-bold text-sport-yellow uppercase">Moteurs • Formule 1</p>
+                    <p class="text-white font-bold">Formule 1</p>
+                </div>
+            </div>
+
+            <!-- Sport Card 4 -->
+            <div class="poster-card min-w-[260px] md:min-w-[280px] h-[150px] md:h-[160px] bg-gray-800 rounded-md relative overflow-hidden group border border-white/10 shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/c9710c94-d364-348e-a063-f3f3e1a29db3_MotoGP-1024x576.jpg" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition">
+                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/70 to-transparent p-3">
+                    <p class="text-xs font-bold text-sport-yellow uppercase">Moteurs • Moto GP</p>
+                    <p class="text-white font-bold">Moto GP</p>
+                </div>
+            </div>
+             <!-- Sport Card 5 -->
+             <div class="poster-card min-w-[260px] md:min-w-[280px] h-[150px] md:h-[160px] bg-gray-800 rounded-md relative overflow-hidden group border border-white/10 flex items-center justify-center shrink-0 cursor-pointer" onclick="openPricingModal()">
+                   <div class="text-center">
+                       <i class="fa-solid fa-plus text-3xl text-gray-500 mb-2"></i>
+                       <p class="text-gray-400 font-bold">autres événements s'abonner</p>
+                   </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Horizontal Row: Movies & Series (Netflix Style) -->
+    <section id="cinema" class="py-8 pl-4 sm:pl-12 lg:pl-20">
+        <h3 class="text-lg md:text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <span class="w-1 h-6 bg-live-red block"></span> Films et Séries TV du Moment
+        </h3>
+        <div class="flex overflow-x-auto gap-4 pb-8 hide-scroll pr-4">
+            <!-- Movie Poster 1 -->
+            <div class="poster-card min-w-[140px] md:min-w-[160px] h-[210px] md:h-[240px] bg-gray-800 rounded-sm relative overflow-hidden group shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Film-serie/Alice%203.jpg" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                    <i class="fa-solid fa-circle-play text-4xl text-white"></i>
+                </div>
+            </div>
+            <!-- Movie Poster 2 -->
+            <div class="poster-card min-w-[140px] md:min-w-[160px] h-[210px] md:h-[240px] bg-gray-800 rounded-sm relative overflow-hidden group shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Film-serie/One%20piece%20ok.jpg" class="w-full h-full object-cover">
+                 <div class="absolute top-2 right-2">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" class="w-12 drop-shadow-md">
+                </div>
+            </div>
+            <!-- Movie Poster 3 -->
+            <div class="poster-card min-w-[140px] md:min-w-[160px] h-[210px] md:h-[240px] bg-gray-800 rounded-sm relative overflow-hidden group shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Film-serie/wdns.jpg" class="w-full h-full object-cover">
+            </div>
+            <!-- Movie Poster 4 -->
+            <div class="poster-card min-w-[140px] md:min-w-[160px] h-[210px] md:h-[240px] bg-gray-800 rounded-sm relative overflow-hidden group shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Film-serie/Stranger%205.jpg" class="w-full h-full object-cover">
+            </div>
+            <!-- Movie Poster 5 -->
+            <div class="poster-card min-w-[140px] md:min-w-[160px] h-[210px] md:h-[240px] bg-gray-800 rounded-sm relative overflow-hidden group shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Film-serie/Oxygene.jpg" class="w-full h-full object-cover">
+            </div>
+            <!-- Movie Poster 6 -->
+            <div class="poster-card min-w-[140px] md:min-w-[160px] h-[210px] md:h-[240px] bg-gray-800 rounded-sm relative overflow-hidden group shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Film-serie/film6.jpg" class="w-full h-full object-cover">
+            </div>
+            <!-- Movie Poster 7 -->
+            <div class="poster-card min-w-[140px] md:min-w-[160px] h-[210px] md:h-[240px] bg-gray-800 rounded-sm relative overflow-hidden group shrink-0">
+                <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Film-serie/film7.jpg" class="w-full h-full object-cover">
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Us (Tech Specs) -->
+    <!-- Optimised padding for mobile (py-12) vs desktop (md:py-16) -->
+    <section id="features" class="py-12 md:py-16 bg-brand-dark border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div class="p-4">
+                <i class="fa-solid fa-tv text-3xl md:text-4xl text-gray-500 mb-4"></i>
+                <h4 class="font-bold text-white uppercase mb-2">Multi-Appareils</h4>
+                <p class="text-sm text-gray-400">Smart TV, PC, Mobile</p>
+            </div>
+            <div class="p-4">
+                <i class="fa-solid fa-bolt text-3xl md:text-4xl text-sport-yellow mb-4"></i>
+                <h4 class="font-bold text-white uppercase mb-2">Sans Tampon</h4>
+                <p class="text-sm text-gray-400">Serveur CDN 10Gbps</p>
+            </div>
+            <div class="p-4">
+                <i class="fa-solid fa-infinity text-3xl md:text-4xl text-live-red mb-4"></i>
+                <h4 class="font-bold text-white uppercase mb-2">Rattrapage TV</h4>
+                <p class="text-sm text-gray-400">Revoyez les programmes</p>
+            </div>
+             <div class="p-4">
+                <i class="fa-solid fa-headset text-3xl md:text-4xl text-gray-500 mb-4"></i>
+                <h4 class="font-bold text-white uppercase mb-2">Assistance</h4>
+                <p class="text-sm text-gray-400">WhatsApp 24/7</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <!-- Optimised padding for mobile (py-12) vs desktop (md:py-24) -->
+    <section id="pricing" class="py-12 md:py-24 bg-brand-black relative">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-12 md:mb-16">
+                <h2 class="text-3xl md:text-5xl font-display font-bold italic uppercase">Choisissez votre abonnement</h2>
+                <p class="text-gray-400 mt-4">Aucun engagement. Résiliez quand vous voulez.</p>
+            </div>
+
+            <!-- Selected Option: Pass Mi-Saison -->
+            <div class="text-center mb-8">
+                <span class="bg-sport-yellow text-black px-4 py-2 rounded-full font-bold text-sm uppercase">Pass Mi-Saison Sélectionné</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <!-- TFZ Starter Plan -->
+                <div class="bg-gray-surface rounded-lg p-8 border border-gray-700 hover:border-gray-500 transition-all duration-300 hover:scale-105 hover:z-10 relative">
+                    <h3 class="text-xl font-bold text-white mb-2">TFZ Starter</h3>
+                    <div class="text-3xl font-bold mb-2">69.99€</div>
+                    <div class="text-sm text-gray-400 mb-6">/ 12 Mois</div>
+                    <ul class="space-y-3 text-sm text-gray-300 mb-8">
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Accès à toutes les chaînes/Film/Serie</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Qualité 4K Ultra HD</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Support Whatsapp</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Guide EPG inclus</li>
+                    </ul>
+                    <button class="block w-full text-center bg-white text-black py-3 rounded hover:bg-gray-200 transition font-bold uppercase" onclick="openSubscriptionModal('TFZ Starter')">
+                        Je m'abonne
+                    </button>
+                </div>
+
+                <!-- TFZ Power Plan (Highlighted) -->
+                <div class="bg-gray-surface rounded-lg p-8 border-2 border-sport-yellow transform md:-translate-y-4 shadow-[0_0_30px_rgba(244,255,0,0.1)] relative overflow-hidden order-first md:order-none mb-6 md:mb-0 hover:scale-105 hover:z-20 transition-all duration-300">
+                    <div class="absolute top-0 right-0 bg-sport-yellow text-black text-xs font-bold px-3 py-1 uppercase italic">Recommandé</div>
+                    <h3 class="text-2xl font-bold text-white mb-2 italic">TFZ Power</h3>
+                    <div class="text-4xl font-bold mb-2 text-sport-yellow">99.99€</div>
+                    <div class="text-sm font-normal text-gray-400 text-white mb-6">/ 48 Mois</div>
+                    <ul class="space-y-3 text-sm text-gray-300 mb-8">
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> <b>Accès à toutes les chaînes/Film/Série</b></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Qualité 4K Ultra HD</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Support prioritaire 24/7</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Guide EPG inclus</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> VOD Sports inclus</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Replay 7 jours</li>
+                    </ul>
+                    <button class="block w-full text-center bg-sport-yellow text-black py-4 rounded hover:bg-yellow-300 transition font-bold uppercase tracking-wider" onclick="openSubscriptionModal('TFZ Power')">
+                        Je m'abonne
+                    </button>
+                </div>
+
+                <!-- TFZ Tantom Plan -->
+                <div class="bg-gray-surface rounded-lg p-8 border border-gray-700 hover:border-gray-500 transition-all duration-300 hover:scale-105 hover:z-10 relative">
+                    <h3 class="text-xl font-bold text-white mb-2">TFZ Tantom</h3>
+                    <div class="text-3xl font-bold mb-2">199.99€</div>
+                    <div class="text-sm text-gray-400 mb-6">/ Illimité</div>
+                    <ul class="space-y-3 text-sm text-gray-300 mb-8">
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Accès à toutes les chaînes/Film/Serie</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Qualité 4K Ultra HD</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Support VIP 24/7</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Guide EPG Premium</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> VOD Sports complet</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Replay illimité</li>
+                        <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Accès anticipé aux nouveautés</li>
+                    </ul>
+                    <button class="block w-full text-center bg-white text-black py-3 rounded hover:bg-gray-200 transition font-bold uppercase" onclick="openSubscriptionModal('TFZ Tantom')">
+                        Je m'abonne
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Leagues & Tournaments (11 Circles with Hover Effect) -->
+    <!-- Optimised padding for mobile (py-12) vs desktop (md:py-16) -->
+    <section class="py-12 md:py-16 bg-brand-dark border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h3 class="text-2xl font-display font-bold italic text-white mb-10 uppercase tracking-widest">
+                Les Meilleurs Championnats <span class="text-sport-yellow">Inclus</span>
+            </h3>
+            
+            <div class="flex flex-wrap justify-center gap-4 md:gap-6">
+                <!-- 1. Serie A -->
+                <div class="group flex flex-col items-center cursor-pointer">
+                    <!-- Adjusted size for mobile (w-16) and desktop (md:w-24) -->
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo1.jpg" alt="Serie A" class="w-full h-full object-contain opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">Serie A</span>
+                </div>
+
+                <!-- 2. Premier League -->
+                <div class="group flex flex-col items-center cursor-pointer">
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo2.jpg" alt="Premier" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">Premier League</span>
+                </div>
+
+                <!-- 3. La Liga -->
+                <div class="group flex flex-col items-center cursor-pointer">
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo3.png" alt="La Liga" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">La Liga</span>
+                </div>
+
+                <!-- 4. Bundesliga -->
+                <div class="group flex flex-col items-center cursor-pointer">
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo4.jpg" alt="Bundesliga" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">Bundesliga</span>
+                </div>
+
+                <!-- 5. Champions League -->
+                <div class="group flex flex-col items-center cursor-pointer">
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo5.jpg" alt="Champions" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">Champions</span>
+                </div>
+
+                <!-- 6. Europa League -->
+                <div class="group flex flex-col items-center cursor-pointer">
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo6.jpg" alt="Europa" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">Europa</span>
+                </div>
+
+                <!-- 7. Formula 1 -->
+                <div class="group flex flex-col items-center cursor-pointer">
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo7.png" alt="F1" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">Formula 1</span>
+                </div>
+
+                 <!-- 8. Moto GP -->
+                 <div class="group flex flex-col items-center cursor-pointer">
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo8.jpg" alt="MotoGP" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">MotoGP</span>
+                </div>
+
+                <!-- 9. NBA -->
+                <div class="group flex flex-col items-center cursor-pointer">
+                    <div class="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gray-800 border-2 border-gray-700 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:border-sport-yellow shadow-lg relative">
+                        <img src="file:///C:/Users/JakamyOFF/Desktop/TFZ%20TV/Stemme%20campionati/photo9.jpg" alt="NBA" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="mt-2 text-xs md:text-sm font-bold text-gray-500 group-hover:text-white transition-colors uppercase">NBA</span>
+                </div>
+            </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-12 md:py-16 bg-brand-dark border-t border-gray-800">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-5xl font-display font-bold italic uppercase text-white mb-4">Questions Fréquentes</h2>
+                <p class="text-gray-400 text-lg">Trouvez rapidement les réponses à vos questions les plus courantes.</p>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-gray-surface rounded-lg border border-gray-700 overflow-hidden">
+                    <button onclick="toggleFAQ(this)" class="w-full text-left p-6 bg-gray-surface hover:bg-gray-700 transition-colors">
+                        <h3 class="text-xl font-bold text-white flex justify-between items-center">
+                            Comment fonctionne le service TIFOZERIA?
+                            <i class="fa-solid fa-chevron-down text-sport-yellow transition-transform duration-300"></i>
+                        </h3>
+                    </button>
+                    <div class="faq-answer hidden p-6 pt-0 text-gray-300">
+                        TIFOZERIA est un service de streaming IPTV premium. Après votre abonnement, vous recevrez vos identifiants par email. Vous pourrez ensuite accéder à toutes nos chaînes sportives via notre application ou un lecteur IPTV compatible.
+                    </div>
+                </div>
+                <div class="bg-gray-surface rounded-lg border border-gray-700 overflow-hidden">
+                    <button onclick="toggleFAQ(this)" class="w-full text-left p-6 bg-gray-surface hover:bg-gray-700 transition-colors">
+                        <h3 class="text-xl font-bold text-white flex justify-between items-center">
+                            Sur quels appareils puis-je regarder?
+                            <i class="fa-solid fa-chevron-down text-sport-yellow transition-transform duration-300"></i>
+                        </h3>
+                    </button>
+                    <div class="faq-answer hidden p-6 pt-0 text-gray-300">
+                        Vous pouvez regarder TIFOZERIA sur Smart TV, smartphone Android/iOS, tablette, ordinateur, Amazon Fire Stick, Apple TV, et toute box Android. Le nombre d'appareils simultanés dépend de votre forfait.
+                    </div>
+                </div>
+                <div class="bg-gray-surface rounded-lg border border-gray-700 overflow-hidden">
+                    <button onclick="toggleFAQ(this)" class="w-full text-left p-6 bg-gray-surface hover:bg-gray-700 transition-colors">
+                        <h3 class="text-xl font-bold text-white flex justify-between items-center">
+                            Quelles chaînes sportives sont incluses?
+                            <i class="fa-solid fa-chevron-down text-sport-yellow transition-transform duration-300"></i>
+                        </h3>
+                    </button>
+                    <div class="faq-answer hidden p-6 pt-0 text-gray-300">
+                        TIFOZERIA inclut toutes les grandes chaînes sportives: beIN Sports, Canal+ Sport, RMC Sport, Eurosport, Sky Sports, ESPN, DAZN, et bien plus. Vous aurez accès à la Ligue 1, Premier League, Liga, Serie A, Champions League, et tous les grands événements sportifs.
+                    </div>
+                </div>
+                <div class="bg-gray-surface rounded-lg border border-gray-700 overflow-hidden">
+                    <button onclick="toggleFAQ(this)" class="w-full text-left p-6 bg-gray-surface hover:bg-gray-700 transition-colors">
+                        <h3 class="text-xl font-bold text-white flex justify-between items-center">
+                            Comment se passe le paiement?
+                            <i class="fa-solid fa-chevron-down text-sport-yellow transition-transform duration-300"></i>
+                        </h3>
+                    </button>
+                    <div class="faq-answer hidden p-6 pt-0 text-gray-300">
+                        Après votre commande, vous recevrez un email de confirmation contenant toutes les instructions de paiement ainsi que les méthodes disponibles. Suivez simplement les étapes indiquées pour finaliser votre abonnement.
+                    </div>
+                </div>
+                <div class="bg-gray-surface rounded-lg border border-gray-700 overflow-hidden">
+                    <button onclick="toggleFAQ(this)" class="w-full text-left p-6 bg-gray-surface hover:bg-gray-700 transition-colors">
+                        <h3 class="text-xl font-bold text-white flex justify-between items-center">
+                            Puis-je essayer avant de m'abonner?
+                            <i class="fa-solid fa-chevron-down text-sport-yellow transition-transform duration-300"></i>
+                        </h3>
+                    </button>
+                    <div class="faq-answer hidden p-6 pt-0 text-gray-300">
+                        Oui! Nous offrons un essai de 24h pour vous permettre de tester notre service. Contactez-nous via WhatsApp ou utilisez notre assistant Tifo Analyzer pour plus d'informations.
+                    </div>
+                </div>
+                <div class="bg-gray-surface rounded-lg border border-gray-700 overflow-hidden">
+                    <button onclick="toggleFAQ(this)" class="w-full text-left p-6 bg-gray-surface hover:bg-gray-700 transition-colors">
+                        <h3 class="text-xl font-bold text-white flex justify-between items-center">
+                            Que faire en cas de problème technique?
+                            <i class="fa-solid fa-chevron-down text-sport-yellow transition-transform duration-300"></i>
+                        </h3>
+                    </button>
+                    <div class="faq-answer hidden p-6 pt-0 text-gray-300">
+                        Notre support technique est disponible 24/7. Selon votre forfait, vous pouvez nous contacter par email, WhatsApp, ou bénéficier d'un support VIP prioritaire. Notre équipe répond généralement en moins de 30 minutes.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ & Footer -->
+    <footer class="bg-black border-t border-gray-800 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <span class="text-2xl font-display font-bold italic text-white mb-4 block">TFZ <span class="text-sport-yellow">TV</span></span>
+                    <p class="text-gray-500 text-sm max-w-sm">
+                        La plateforme de streaming ultime pour les amateurs de sport et de cinéma. Qualité cristalline, zéro blocage, pur divertissement.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Support</h4>
+                    <ul class="space-y-2 text-gray-500 text-sm">
+                        <li><a href="#" class="hover:underline">Centre d'Aide</a></li>
+                        <li><a href="#" class="hover:underline">Appareils pris en charge</a></li>
+                        <li><a href="https://wa.me/1234567890" class="hover:underline">Contactez-nous sur WhatsApp</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Mentions Légales</h4>
+                    <ul class="space-y-2 text-gray-500 text-sm">
+                        <li><a href="#" class="hover:underline">Confidentialité</a></li>
+                        <li><a href="#" class="hover:underline">Conditions d'utilisation</a></li>
+                        <li><a href="#" class="hover:underline">Préférences Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center text-gray-600 text-xs">
+                &copy; 2025 TFZ TV. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-black');
+                navbar.classList.remove('bg-gradient-to-b');
+            } else {
+                navbar.classList.remove('bg-black');
+                navbar.classList.add('bg-gradient-to-b');
+            }
+        });
+
+        // Mobile Menu with icon animation and close logic
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                // Change icon to X
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+                icon.style.transform = 'rotate(90deg)';
+                // Prevent scrolling when menu is open
+                document.body.style.overflow = 'hidden';
+            } else {
+                menu.classList.add('hidden');
+                // Change icon back to bars
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+                icon.style.transform = 'rotate(0deg)';
+                // Restore scrolling
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Pricing Modal Functions
+        function openPricingModal() {
+            document.getElementById('pricingModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePricingModal() {
+            document.getElementById('pricingModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Subscription Modal Functions
+        function openSubscriptionModal(plan) {
+            document.getElementById('selectedPlan').value = plan;
+            document.getElementById('subscriptionModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSubscriptionModal() {
+            document.getElementById('subscriptionModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function handleSubscription(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            // Send to Google Forms
+            const formUrl = 'YOUR_GOOGLE_FORM_URL'; // Sostituisci con l'URL del tuo Google Form
+            
+            fetch(formUrl, {
+                method: 'POST',
+                body: formData,
+                mode: 'no-cors' // Evita errori CORS
+            })
+            .then(() => {
+                alert('Commande confirmée! Nous vous contacterons bientôt.');
+                closeSubscriptionModal();
+                form.reset();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Erreur de connexion. Veuillez réessayer.');
+            });
+        }
+
+        // FAQ Toggle Function
+        function toggleFAQ(button) {
+            const answer = button.nextElementSibling;
+            const icon = button.querySelector('i');
+            const allAnswers = document.querySelectorAll('.faq-answer');
+            const allIcons = document.querySelectorAll('.faq button i');
+            
+            // Close all answers and reset icons
+            allAnswers.forEach(ans => ans.classList.add('hidden'));
+            allIcons.forEach(ic => ic.style.transform = 'rotate(0deg)');
+            
+            // If the clicked one was not open, open it
+            if (answer.classList.contains('hidden')) {
+                answer.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+    </script>
+
+    <!-- Pricing Modal -->
+    <div id="pricingModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-brand-black rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <h2 class="text-2xl font-display font-bold italic uppercase text-white">Choisissez votre abonnement</h2>
+                <button onclick="closePricingModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- TFZ Starter Plan -->
+                    <div class="bg-gray-surface rounded-lg p-6 border border-gray-700 transition-all duration-300 hover:scale-105 hover:z-10">
+                        <h3 class="text-xl font-bold text-white mb-2">TFZ Starter</h3>
+                        <div class="text-3xl font-bold mb-4">69.99€</div>
+                        <div class="text-sm text-gray-400 mb-4">/ 12 Mois</div>
+                        <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Accès à toutes les chaînes/Film/Serie</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Qualité 4K Ultra HD</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Support WhatsApp</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Guide EPG inclus</li>
+                        </ul>
+                        <button class="block w-full text-center bg-white text-black py-3 rounded hover:bg-gray-200 transition font-bold uppercase" onclick="openSubscriptionModal('TFZ Starter')">
+                            Je m'abonne
+                        </button>
+                    </div>
+
+                    <!-- TFZ Power Plan (Highlighted) -->
+                    <div class="bg-gray-surface rounded-lg p-6 border-2 border-sport-yellow transform md:-translate-y-2 shadow-[0_0_20px_rgba(244,255,0,0.1)] relative hover:scale-105 hover:z-20 transition-all duration-300">
+                        <div class="absolute top-0 right-0 bg-sport-yellow text-black text-xs font-bold px-2 py-1 uppercase italic">Recommandé</div>
+                        <h3 class="text-2xl font-bold text-white mb-2 italic">TFZ Power</h3>
+                        <div class="text-4xl font-bold mb-4 text-sport-yellow">99.99€</div>
+                        <div class="text-sm font-normal text-gray-400 text-white mb-4">/ 48 Mois</div>
+                        <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Accès à toutes les chaînes/Film/Série</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Qualité 4K Ultra HD</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Support prioritaire 24/7</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Guide EPG inclus</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> VOD Sports inclus</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-sport-yellow"></i> Replay 7 jours</li>
+                        </ul>
+                        <button class="block w-full text-center bg-sport-yellow text-black py-4 rounded hover:bg-yellow-300 transition font-bold uppercase tracking-wider" onclick="openSubscriptionModal('TFZ Power')">
+                            Je m'abonne
+                        </button>
+                    </div>
+
+                    <!-- TFZ Tantom Plan -->
+                    <div class="bg-gray-surface rounded-lg p-6 border border-gray-700 transition-all duration-300 hover:scale-105 hover:z-10">
+                        <h3 class="text-xl font-bold text-white mb-2">TFZ Tantom</h3>
+                        <div class="text-3xl font-bold mb-4">199.99€</div>
+                        <div class="text-sm text-gray-400 mb-4">/ Illimité</div>
+                        <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Accès à toutes les chaînes/Film/Serie</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Qualité 4K Ultra HD</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Support VIP 24/7</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Guide EPG Premium</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> VOD Sports complet</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Replay illimité</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-gray-500"></i> Accès anticipé aux nouveautés</li>
+                        </ul>
+                        <button class="block w-full text-center bg-white text-black py-3 rounded hover:bg-gray-200 transition font-bold uppercase" onclick="openSubscriptionModal('TFZ Tantom')">
+                            Je m'abonne
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Modal -->
+    <div id="subscriptionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-brand-black rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <h2 class="text-2xl font-display font-bold italic uppercase text-white">S'abonner</h2>
+                <button onclick="closeSubscriptionModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="p-6">
+                <form id="subscriptionForm" onsubmit="handleSubscription(event)">
+                    <input type="hidden" id="selectedPlan" name="plan">
+                    <div class="mb-4">
+                        <label for="nom" class="block text-gray-300 mb-2">Nom</label>
+                        <input type="text" id="nom" name="nom" required class="w-full bg-gray-700 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-yellow">
+                    </div>
+                    <div class="mb-4">
+                        <label for="prenom" class="block text-gray-300 mb-2">Prénom</label>
+                        <input type="text" id="prenom" name="prenom" required class="w-full bg-gray-700 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-yellow">
+                    </div>
+                    <div class="mb-4">
+                        <label for="email" class="block text-gray-300 mb-2">Email</label>
+                        <input type="email" id="email" name="email" required class="w-full bg-gray-700 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-yellow">
+                    </div>
+                    <div class="mb-4">
+                        <label for="telephone" class="block text-gray-300 mb-2">Téléphone</label>
+                        <input type="tel" id="telephone" name="telephone" required class="w-full bg-gray-700 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-yellow">
+                    </div>
+                    <div class="mb-6">
+                        <label for="message" class="block text-gray-300 mb-2">Message (optionnel)</label>
+                        <textarea id="message" name="message" rows="3" class="w-full bg-gray-700 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-yellow"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-sport-yellow text-black py-3 rounded hover:bg-yellow-300 transition font-bold uppercase">
+                        Confirmer la commande
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+</body>
+</html>
